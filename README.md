@@ -16,6 +16,20 @@ The CIS stop ID is required (up to 7 digits). The feed returns current departure
 
 Technical reference: [ODIS MPVnet web-service description](https://smlouvy.gov.cz/smlouva/soubor/29734797/TPS%20p%C5%99%C3%ADloha%20%C4%8D.%202%20-%20Popis%20zobrazov%C3%A1n%C3%AD%20informac%C3%AD%20na%20vnit%C5%99n%C3%ADch%20informa%C4%8Dn%C3%ADch%20panelech%20vozidel.pdf).
 
+## Stop catalogue and geodata discovery
+
+A regional stop-coordinate catalogue is available in the external repository
+[Sap1k/jrunify-ext-geodata](https://github.com/Sap1k/jrunify-ext-geodata),
+file `other/MPVNet_ODIS.csv`. Its rows contain `name,latitude,longitude,district,country`
+and include stop locations across the ODIS region, including Havířov and Ostrava.
+
+Important: this catalogue does **not** contain the CIS stop ID required by the
+MPVnet departures endpoint. It is therefore a coordinate reference only, not a
+drop-in `stops.csv`. The app must not guess a CIS ID from a name or coordinate.
+A verified mapping between each boarding stop and its CIS ID is still required.
+The external file is not copied into this repository; check its licensing and
+update terms before redistribution.
+
 ## Stop catalogue
 
 File: `app/src/main/assets/stops.csv`
