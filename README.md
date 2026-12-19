@@ -1,39 +1,44 @@
 # ODIS Radar
 
-Native Wear OS app for Samsung Galaxy Watch 5 Pro.
-
-The app finds the nearest ODIS public-transport stop using the watch location and displays live departures from MPVnet.
+Native Wear OS app for Samsung Galaxy Watch 5 Pro. The intended workflow is: obtain the watch location, select the closest ODIS stop from a verified stop catalogue, then show its live departures.
 
 ## Current status
 
-Early MVP scaffold. The live departures XML endpoint is documented, but the geodata catalogue of ODIS stops still needs to be added and validated before the app can identify nearby stops in the field.
+Early MVP / not yet field-ready. The Android project, location flow, nearest-stop calculation and MPVnet XML client are in place. The stop catalogue is deliberately empty until official/verified stop IDs and coordinates are available. Without that catalogue the app cannot identify a stop and will show a clear empty-catalogue message.
 
-## Data source
+## Live departures source
 
-MPVnet departure board endpoint:
+MPVnet XML endpoint:
 
 `https://mpvnet.cz/odis/x/{CIS_STOP_ID}/?t=true&pz=true&pocet=10`
 
-The response is XML. The app parses stop metadata and departure rows (`lin`, `smer`, `odj`, `zpoz`, `np`).
+The CIS stop ID is required (up to 7 digits). The feed returns current departures in XML, including line (`lin` / `alias`), direction (`smer`), departure timestamp (`odj`), delay minutes (`zpoz`) and low-floor information (`np`). The feed is refreshed by making a new request. Operational data is supplied without guarantee.
+
+Technical reference: [ODIS MPVnet web-service description](https://smlouvy.gov.cz/smlouva/soubor/29734797/TPS%20p%C5%99%C3%ADloha%20%C4%8D.%202%20-%20Popis%20zobrazov%C3%A1n%C3%AD%20informac%C3%AD%20na%20vnit%C5%99n%C3%ADch%20informa%C4%8Dn%C3%ADch%20panelech%20vozidel.pdf).
+
+## Stop catalogue
+
+File: `app/src/main/assets/stops.csv`
+
+Header:
+
+`id,name,latitude,longitude`
+
+Each row must contain the CIS stop ID and WGS84 coordinates. Only verified data should be committed. A stop may have multiple boarding platforms; the MPVnet stop response can include departures from multiple platforms.
 
 ## Build
 
 Open the project in Android Studio (Ladybug or newer), allow Gradle sync, then run the `app` configuration on a Wear OS emulator or device.
 
-Minimum SDK: 30. Target SDK: 35.
-
-## Stop catalogue format
-
-Place `stops.csv` in `app/src/main/assets/` with this header:
-
-`id,name,latitude,longitude`
-
-Each row must contain the CIS stop ID, display name and WGS84 coordinates. Do not commit guessed or unverified stop IDs.
+- Minimum SDK: 30
+- Target SDK: 35
+- JDK: 17
+- CI: GitHub Actions builds a debug APK on pushes and pull requests. The APK is published as the `odis-radar-debug` workflow artifact.
 
 ## Permissions
 
-Location permission is requested at runtime. Internet access is used for live departures.
+The app requests location permission at runtime and uses internet access for live departures. Location is requested only while the app is in use.
 
 ## Disclaimer
 
-MPVnet describes its departure feed as operational information without guarantee. This project is unofficial and is not affiliated with KODIS or MPVnet.
+This is an unofficial community project, not affiliated with KODIS or MPVnet. Respect the source service's availability and usage terms.
