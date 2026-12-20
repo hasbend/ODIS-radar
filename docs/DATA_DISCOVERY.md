@@ -87,3 +87,32 @@ The live XML request `/odis/x/51319/?t=true&pz=true&pocet=10` was then verified 
 The map response is viewport-dependent. To fetch stops dynamically around the watch GPS position, the app must reproduce the browser's POST request to `/odis/map/mapData`. The known request fields reported by community reverse engineering are `w`, `s`, `e`, `n`, `zoom`, `showStops`, and `mapFilterId`, but the exact content type, request body encoding, and any required cookies/headers still need to be confirmed from DevTools > Network > mapData > Payload and Request Headers.
 
 Do not assume the map endpoint is a stable public API. The departures XML feed is separately documented; the map endpoint is reverse-engineered and may change.
+
+
+## Verified mapData request payload (2026-12-20)
+
+Chrome DevTools > Network > Payload for the ODIS map's `mapData` request showed these fields:
+
+```json
+{
+  "w": 18.437467217445377,
+  "s": 49.776708888532724,
+  "e": 18.442751169204715,
+  "n": 49.7798611808415,
+  "zoom": 18,
+  "showStops": true,
+  "mapFilterId": null
+}
+```
+
+Interpretation:
+
+- `w` / `e`: west/east longitude bounds.
+- `s` / `n`: south/north latitude bounds.
+- `zoom`: map zoom level.
+- `showStops`: request stop features.
+- `mapFilterId`: optional map filter, null in the observed request.
+
+The response was confirmed to contain stop features with `sn` (departures stop ID), `s` (platform), `x` (latitude), `y` (longitude), and `n` (name). For Jitřenka, `sn=51319` was verified against the XML departures endpoint.
+
+Still required before implementing the HTTP client: capture the request's **Headers** and confirm its **Content-Type**, HTTP method, and body encoding. Do not assume JSON versus form encoding from the DevTools object preview alone.
