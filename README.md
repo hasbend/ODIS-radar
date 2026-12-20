@@ -4,7 +4,7 @@ Native Wear OS app for Samsung Galaxy Watch 5 Pro. The intended workflow is: obt
 
 ## Current status
 
-Early MVP / not yet field-ready. The Android project, location flow, nearest-stop calculation and MPVnet XML client are in place. The stop catalogue is deliberately empty until official/verified stop IDs and coordinates are available. Without that catalogue the app cannot identify a stop and will show a clear empty-catalogue message.
+Early MVP / not yet field-ready. The Android project, location flow, nearest-stop calculation and MPVnet XML client are in place. The first verified stop mapping is now included: Havířov, Město, Jitřenka (MPVnet stop ID 51319), with separate coordinates for boarding platforms 1 and 2. This is a proof-of-integration sample, not yet a complete ODIS catalogue.
 
 ## Live departures source
 
@@ -23,10 +23,7 @@ A regional stop-coordinate catalogue is available in the external repository
 file `other/MPVNet_ODIS.csv`. Its rows contain `name,latitude,longitude,district,country`
 and include stop locations across the ODIS region, including Havířov and Ostrava.
 
-Important: this catalogue does **not** contain the CIS stop ID required by the
-MPVnet departures endpoint. It is therefore a coordinate reference only, not a
-drop-in `stops.csv`. The app must not guess a CIS ID from a name or coordinate.
-A verified mapping between each boarding stop and its CIS ID is still required.
+Important: the community coordinate catalogue does **not** contain the CIS stop ID required by the MPVnet departures endpoint. We verified the map-to-departures mapping for Havířov, Město, Jitřenka: map JSON provides `sn: 51319`, `s` for platform, and `x`/`y` coordinates. The XML endpoint `/odis/x/51319/?t=true&pz=true&pocet=10` returns the matching stop and departure rows with `stan`, `alias`, `smer`, `odj`, and `zpoz`. The app stores each boarding platform as a separate coordinate row with the shared stop ID. Do not infer IDs for other stops without validating them against the live feed.
 The external file is not copied into this repository; check its licensing and
 update terms before redistribution.
 
@@ -36,9 +33,9 @@ File: `app/src/main/assets/stops.csv`
 
 Header:
 
-`id,name,latitude,longitude`
+`id|name|platform|latitude|longitude`
 
-Each row must contain the CIS stop ID and WGS84 coordinates. Only verified data should be committed. A stop may have multiple boarding platforms; the MPVnet stop response can include departures from multiple platforms.
+Pipe-delimited rows avoid ambiguity because stop names contain commas. Each row represents one boarding platform; multiple platforms can share the same CIS stop ID. Only verified data should be committed.
 
 ## Build
 
