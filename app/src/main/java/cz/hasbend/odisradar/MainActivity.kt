@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
     private fun RadarScreen() {
         var status by remember { mutableStateOf("Připraveno") }
         var stopName by remember { mutableStateOf("") }
+        var stopPlatform by remember { mutableStateOf("") }
         var distance by remember { mutableStateOf<Double?>(null) }
         var departures by remember { mutableStateOf(emptyList<Departure>()) }
         var busy by remember { mutableStateOf(false) }
@@ -67,11 +68,13 @@ class MainActivity : ComponentActivity() {
                                 if (nearest == null) {
                                     status = "Chybí katalog zastávek."
                                     stopName = "Zastávky nejsou načteny"
+                                    stopPlatform = ""
                                     departures = emptyList()
                                     distance = null
                                     busy = false
                                 } else {
                                     stopName = nearest.name
+                                    stopPlatform = "Stanoviště ${nearest.platform}"
                                     distance = nearest.distanceMeters(location.latitude, location.longitude)
                                     status = "Načítám odjezdy…"
                                     runCatching { withContext(Dispatchers.IO) { OdisApi.departures(nearest) } }
@@ -98,6 +101,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Text("ODIS RADAR", style = MaterialTheme.typography.titleMedium)
                     Text(stopName.ifBlank { "Nejbližší zastávka" }, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                    if (stopPlatform.isNotBlank()) Text(stopPlatform, style = MaterialTheme.typography.labelSmall)
                     distance?.let { Text("${it.toInt()} m od vás", style = MaterialTheme.typography.labelSmall) }
                     Text(status, style = MaterialTheme.typography.labelSmall)
                     Spacer(Modifier.height(6.dp))
@@ -113,6 +117,7 @@ class MainActivity : ComponentActivity() {
                                     Text(d.departure?.atZoneSameInstant(ZoneId.systemDefault())?.format(DateTimeFormatter.ofPattern("HH:mm")) ?: "--:--")
                                 }
                                 Text(d.destination, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                                d.platform?.let { Text("Stan. $it", style = MaterialTheme.typography.labelSmall) }
                                 val delay = d.delayMinutes
                                 if (delay != null) Text(
                                     if (delay > 0) "+${delay} min" else if (delay < 0) "${delay} min" else "Včas",
