@@ -62,12 +62,12 @@ class MainActivity : ComponentActivity() {
                         } else {
                             scope.launch {
                                 val nearest = withContext(Dispatchers.IO) {
-                                    StopRepository.load(this@MainActivity)
+                                    OdisMapApi.nearbyStops(location.latitude, location.longitude)
                                         .minByOrNull { it.distanceMeters(location.latitude, location.longitude) }
                                 }
                                 if (nearest == null) {
-                                    status = "Chybí katalog zastávek."
-                                    stopName = "Zastávky nejsou načteny"
+                                    status = "V okolí nebyly nalezeny zastávky."
+                                    stopName = "Žádná zastávka v okolí"
                                     stopPlatform = ""
                                     departures = emptyList()
                                     distance = null
