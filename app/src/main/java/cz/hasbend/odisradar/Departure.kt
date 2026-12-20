@@ -9,6 +9,7 @@ import java.time.OffsetDateTime
 data class Departure(
     val line: String,
     val destination: String,
+    val platform: String?,
     val departure: OffsetDateTime?,
     val delayMinutes: Int?,
     val lowFloor: Boolean
@@ -33,8 +34,10 @@ object OdisApi {
                     if (event == XmlPullParser.START_TAG && parser.name == "o") {
                         val time = parser.getAttributeValue(null, "odj")
                         result += Departure(
-                            line = parser.getAttributeValue(null, "alias") ?: parser.getAttributeValue(null, "lin") ?: "?",
+                            line = parser.getAttributeValue(null, "alias")
+                                ?: parser.getAttributeValue(null, "lin") ?: "?",
                             destination = parser.getAttributeValue(null, "smer") ?: "Neznámý směr",
+                            platform = parser.getAttributeValue(null, "stan"),
                             departure = runCatching { time?.let(OffsetDateTime::parse) }.getOrNull(),
                             delayMinutes = parser.getAttributeValue(null, "zpoz")?.toIntOrNull(),
                             lowFloor = parser.getAttributeValue(null, "np") == "true"
