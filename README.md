@@ -4,7 +4,7 @@ Native Wear OS app for Samsung Galaxy Watch 5 Pro. The intended workflow is: obt
 
 ## Current status
 
-Early MVP / not yet field-ready. The Android project, location flow, nearest-stop calculation and MPVnet XML client are in place. The first verified stop mapping is now included: Havířov, Město, Jitřenka (MPVnet stop ID 51319), with separate coordinates for boarding platforms 1 and 2. This is a proof-of-integration sample, not yet a complete ODIS catalogue.
+Early MVP / not yet field-ready. The Android project, location flow, nearest-stop calculation and MPVnet XML client are in place. The app now attempts to discover nearby stop platforms dynamically from the MPVnet ODIS mapData endpoint using the user's GPS viewport. It reads stop ID, platform, name and coordinates from the response, then requests departures using the stop ID. The Jitřenka mapping (ID 51319, platforms 1 and 2) is verified against the live XML feed. The mapData endpoint is reverse-engineered, not an officially documented stable API; this integration still needs a device build and live test.
 
 ## Live departures source
 
