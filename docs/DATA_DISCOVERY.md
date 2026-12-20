@@ -41,3 +41,49 @@ Use browser developer tools on the live map:
 6. If they do not, inspect the stop popup/search request and compare the selected stop with a known departure-board URL.
 
 Do not ship a guessed or undocumented ID mapping.
+
+
+## Verified ODIS map stop response (2026-12-20)
+
+A live response from `/odis/map/mapData` with the map centered on Havířov and the stops layer enabled returned:
+
+```json
+{
+  "stops": [
+    {
+      "t": "P",
+      "n": "Havířov,Město,Jitřenka",
+      "s": "1",
+      "x": 49.77786,
+      "y": 18.441698,
+      "c": 2,
+      "sn": 51319
+    },
+    {
+      "t": "P",
+      "n": "Havířov,Město,Jitřenka",
+      "s": "2",
+      "x": 49.777588,
+      "y": 18.441956,
+      "c": 2,
+      "sn": 51319
+    }
+  ]
+}
+```
+
+This establishes the mapping used by the app:
+
+- `sn`: shared stop identifier for the departures endpoint.
+- `s`: boarding platform number.
+- `x`: latitude.
+- `y`: longitude.
+- `n`: stop name.
+
+The live XML request `/odis/x/51319/?t=true&pz=true&pocet=10` was then verified to return `<t id="51319" stan="1,2" ...>` and departure rows with `stan`, `alias`, `smer`, `odj`, and `zpoz`. Thus the map stop identifier `sn` is confirmed to work as the XML departures stop ID for this sample.
+
+## Remaining reverse-engineering detail
+
+The map response is viewport-dependent. To fetch stops dynamically around the watch GPS position, the app must reproduce the browser's POST request to `/odis/map/mapData`. The known request fields reported by community reverse engineering are `w`, `s`, `e`, `n`, `zoom`, `showStops`, and `mapFilterId`, but the exact content type, request body encoding, and any required cookies/headers still need to be confirmed from DevTools > Network > mapData > Payload and Request Headers.
+
+Do not assume the map endpoint is a stable public API. The departures XML feed is separately documented; the map endpoint is reverse-engineered and may change.
