@@ -1,1 +1,3 @@
-id,name,latitude,longitude
+id|name|platform|latitude|longitude
+51319|Havířov,Město,Jitřenka|1|49.777860|18.441698
+51319|Havířov,Město,Jitřenka|2|49.777588|18.441956
